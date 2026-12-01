@@ -1,0 +1,17 @@
+{
+  "name": "BIBLE FAITH COVENANT MINISTRIES",
+  "short_name": "BFCM Church",
+  "description": "Church website, announcements, yearly program, departments, and records management.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf8f4",
+  "theme_color": "#143d34",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: #faf8f4;
+    color: #1d2422;
+  }
+
+  h1, h2, .font-serif-display {
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+}
+
+/* Clean custom scrollbar for horizontal mobile pill bars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
