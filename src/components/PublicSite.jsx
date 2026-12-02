@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import {
   Calendar, Clock, MapPin, Phone, Mail, HeartHandshake,
-  Users, BookOpen, Sparkles, Lock, Megaphone, Hammer,
+  Users, BookOpen, Sparkles, Megaphone, Hammer,
   Smartphone, Home, Building2, Flame, MessageSquarePlus,
-  CheckCircle2, CreditCard
+  CheckCircle2, CreditCard, MoreHorizontal
 } from 'lucide-react';
 import { apiFetch, formatMoney, MONTHS } from '../api.js';
 
@@ -57,6 +57,18 @@ export default function PublicSite({ publicData, onOpenAdmin, onRefreshPublic })
   const mpesaConfigured = Boolean(publicData?.mpesaConfigured);
   const currency = settings.currency || 'KES';
   const branches = publicData?.branches || [];
+  const selectedBranchName = payMode === 'pay' ? payForm.branch_name : pledgeForm.branch_name;
+  const activeBranch = branches.find((b) => b.branch_name === selectedBranchName) || branches[0] || null;
+  const branchHasOwnMpesa = Boolean(activeBranch?.mpesa_phone || activeBranch?.mpesa_till || activeBranch?.mpesa_business_no);
+  const shownMpesaPhone = branchHasOwnMpesa ? activeBranch.mpesa_phone : settings.mpesaPhoneNumber;
+  const shownMpesaTill = branchHasOwnMpesa ? activeBranch.mpesa_till : settings.mpesaTillNumber;
+  const shownMpesaBiz = branchHasOwnMpesa ? activeBranch.mpesa_business_no : settings.mpesaBusinessNumber;
+  const shownMpesaAcc = branchHasOwnMpesa ? activeBranch.mpesa_account_no : settings.mpesaAccountNumber;
+
+  const handleSelectGivingBranch = (branchName) => {
+    setPayForm((f) => ({ ...f, branch_name: branchName }));
+    setPledgeForm((f) => ({ ...f, branch_name: branchName }));
+  };
   const serviceTimes = settings.serviceTimes || [];
   const announcements = settings.announcements || [];
   const projects = publicData?.projects || [];
@@ -231,10 +243,11 @@ export default function PublicSite({ publicData, onOpenAdmin, onRefreshPublic })
 
           <button
             onClick={onOpenAdmin}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#c9973b] hover:bg-[#b8862d] text-[#143d34] font-bold text-xs sm:text-sm transition shadow-sm shrink-0 cursor-pointer"
+            title="Authorized Leaders Portal"
+            aria-label="Manager Portal"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[#d6e5df]/75 hover:text-white hover:bg-white/10 transition shrink-0 cursor-pointer"
           >
-            <Lock className="w-4 h-4" />
-            <span>Manager Portal</span>
+            <MoreHorizontal className="w-4 h-4" />
           </button>
         </div>
       </header>
@@ -347,28 +360,50 @@ export default function PublicSite({ publicData, onOpenAdmin, onRefreshPublic })
         {/* Phone Pledge & Payment Portal (Participant Side) */}
         <section id="sec-pledge" className="scroll-mt-20 bg-white rounded-3xl p-5 sm:p-8 border-2 border-[#143d34]/20 shadow-sm space-y-6">
           <div className="border-b border-[#f0ebe0] pb-4 space-y-4">
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#c9973b] mb-1">
-                <Smartphone className="w-4 h-4" /> Participant Phone Giving &amp; Pledge Portal
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#c9973b] mb-1">
+                  <Smartphone className="w-4 h-4" /> Participant Phone Giving &amp; Pledge Portal
+                </div>
+                <h3 className="text-xl sm:text-2xl font-bold">Pay Pledges &amp; Support the Church</h3>
+                <p className="text-xs sm:text-sm text-[#4e5b57] mt-1">
+                  Select your church/branch below to see its M-Pesa Phone Number, Till, or Business Number.
+                </p>
               </div>
-              <h3 className="text-xl sm:text-2xl font-bold">Pay Pledges &amp; Support the Church</h3>
-              <p className="text-xs sm:text-sm text-[#4e5b57] mt-1">
-                Send your giving using any of our M-Pesa channels below, then submit your confirmation code or sign in with your phone number to pay a pledge.
-              </p>
+              {branches.length > 0 && (
+                <label className="text-xs font-bold space-y-1 min-w-[230px]">
+                  <span className="text-[#143d34]">Select Church / Branch</span>
+                  <select
+                    value={activeBranch?.branch_name || selectedBranchName}
+                    onChange={(e) => handleSelectGivingBranch(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl border-2 border-[#143d34]/30 bg-[#f5f8f6] text-sm font-semibold text-[#143d34]"
+                  >
+                    {branches.map((b) => (
+                      <option key={b.id} value={b.branch_name}>{b.branch_name}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
             </div>
 
-            {/* Separate M-Pesa Channels: Phone Number, Till, Business Number */}
+            {activeBranch && (
+              <div className="text-xs font-semibold text-[#64716d]">
+                Showing M-Pesa giving accounts for: <span className="text-[#143d34] font-bold">{activeBranch.branch_name}</span>
+              </div>
+            )}
+
+            {/* Separate M-Pesa Channels for Selected Church: Phone Number, Till, Business Number */}
             <div className="grid gap-3 sm:grid-cols-3">
-              {settings.mpesaPhoneNumber && (
+              {shownMpesaPhone && (
                 <div className="p-3.5 rounded-2xl bg-[#e8f0ec] border border-[#143d34]/15 flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="text-[11px] font-bold uppercase tracking-wider text-[#143d34]">M-Pesa Phone Number</div>
-                    <div className="text-sm font-bold text-[#1d2422] truncate">{settings.mpesaPhoneNumber}</div>
+                    <div className="text-sm font-bold text-[#1d2422] truncate">{shownMpesaPhone}</div>
                   </div>
                   <button
                     type="button"
                     onClick={() => {
-                      navigator.clipboard?.writeText(settings.mpesaPhoneNumber);
+                      navigator.clipboard?.writeText(shownMpesaPhone);
                       setCopiedKey('phone');
                       setTimeout(() => setCopiedKey(''), 2000);
                     }}
@@ -379,16 +414,16 @@ export default function PublicSite({ publicData, onOpenAdmin, onRefreshPublic })
                 </div>
               )}
 
-              {settings.mpesaTillNumber && (
+              {shownMpesaTill && (
                 <div className="p-3.5 rounded-2xl bg-[#e8f0ec] border border-[#143d34]/15 flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="text-[11px] font-bold uppercase tracking-wider text-[#143d34]">M-Pesa Till Number</div>
-                    <div className="text-sm font-bold text-[#1d2422] truncate">{settings.mpesaTillNumber}</div>
+                    <div className="text-sm font-bold text-[#1d2422] truncate">{shownMpesaTill}</div>
                   </div>
                   <button
                     type="button"
                     onClick={() => {
-                      navigator.clipboard?.writeText(settings.mpesaTillNumber);
+                      navigator.clipboard?.writeText(shownMpesaTill);
                       setCopiedKey('till');
                       setTimeout(() => setCopiedKey(''), 2000);
                     }}
@@ -399,19 +434,19 @@ export default function PublicSite({ publicData, onOpenAdmin, onRefreshPublic })
                 </div>
               )}
 
-              {settings.mpesaBusinessNumber && (
+              {shownMpesaBiz && (
                 <div className="p-3.5 rounded-2xl bg-[#e8f0ec] border border-[#143d34]/15 flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="text-[11px] font-bold uppercase tracking-wider text-[#143d34]">Business No. (Paybill)</div>
                     <div className="text-sm font-bold text-[#1d2422] truncate">
-                      {settings.mpesaBusinessNumber}
-                      {settings.mpesaAccountNumber ? ` • Acc: ${settings.mpesaAccountNumber}` : ''}
+                      {shownMpesaBiz}
+                      {shownMpesaAcc ? ` • Acc: ${shownMpesaAcc}` : ''}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => {
-                      navigator.clipboard?.writeText(settings.mpesaBusinessNumber);
+                      navigator.clipboard?.writeText(shownMpesaBiz);
                       setCopiedKey('biz');
                       setTimeout(() => setCopiedKey(''), 2000);
                     }}
@@ -422,6 +457,12 @@ export default function PublicSite({ publicData, onOpenAdmin, onRefreshPublic })
                 </div>
               )}
             </div>
+
+            {!shownMpesaPhone && !shownMpesaTill && !shownMpesaBiz && (
+              <div className="p-3 rounded-xl bg-[#faf8f4] border border-[#ece6da] text-xs text-[#64716d]">
+                No M-Pesa number has been added for <strong>{activeBranch?.branch_name}</strong> yet. Contact the branch ({activeBranch?.phone || settings.phone}) or enter your slip below.
+              </div>
+            )}
 
             {settings.paybillInfo && (
               <div className="px-3.5 py-2.5 rounded-xl bg-[#faf8f4] border border-[#ece6da] text-xs text-[#4e5b57] font-medium">
@@ -634,25 +675,37 @@ export default function PublicSite({ publicData, onOpenAdmin, onRefreshPublic })
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {branches.map((b) => (
-              <div key={b.id} className="bg-white rounded-2xl p-5 border border-[#e7e1d5] shadow-sm space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <h4 className="font-bold text-base">{b.branch_name}</h4>
-                  {b.is_headquarters ? (
-                    <span className="px-2 py-0.5 rounded-full bg-[#c9973b]/20 text-[#8a6216] text-[11px] font-bold">HQ</span>
-                  ) : null}
-                </div>
-                <div className="text-xs text-[#4e5b57] flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-[#143d34]" /> {b.location || 'Location TBC'}
-                </div>
-                <div className="text-xs text-[#4e5b57]">Pastor: <strong>{b.pastor_in_charge || 'Ministry Team'}</strong></div>
-                <div className="text-xs text-[#64716d] flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5" /> {b.service_times}
-                </div>
-                {b.phone && (
-                  <div className="text-xs text-[#143d34] font-semibold flex items-center gap-1.5">
-                    <Phone className="w-3.5 h-3.5" /> {b.phone}
+              <div key={b.id} className="bg-white rounded-2xl p-5 border border-[#e7e1d5] shadow-sm flex flex-col justify-between gap-3">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-bold text-base">{b.branch_name}</h4>
+                    {b.is_headquarters ? (
+                      <span className="px-2 py-0.5 rounded-full bg-[#c9973b]/20 text-[#8a6216] text-[11px] font-bold">HQ</span>
+                    ) : null}
                   </div>
-                )}
+                  <div className="text-xs text-[#4e5b57] flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#143d34]" /> {b.location || 'Location TBC'}
+                  </div>
+                  <div className="text-xs text-[#4e5b57]">Pastor: <strong>{b.pastor_in_charge || 'Ministry Team'}</strong></div>
+                  <div className="text-xs text-[#64716d] flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5" /> {b.service_times}
+                  </div>
+                  {b.phone && (
+                    <div className="text-xs text-[#143d34] font-semibold flex items-center gap-1.5">
+                      <Phone className="w-3.5 h-3.5" /> {b.phone}
+                    </div>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleSelectGivingBranch(b.branch_name);
+                    scrollTo('pledge');
+                  }}
+                  className="w-full py-2 rounded-xl bg-[#e8f0ec] hover:bg-[#d7e5dd] text-[#143d34] text-xs font-bold cursor-pointer"
+                >
+                  Give to This Church →
+                </button>
               </div>
             ))}
           </div>
@@ -883,9 +936,11 @@ export default function PublicSite({ publicData, onOpenAdmin, onRefreshPublic })
           </div>
           <button
             onClick={onOpenAdmin}
-            className="px-5 py-3 rounded-xl bg-[#c9973b] hover:bg-[#b8862d] text-[#143d34] font-bold text-sm inline-flex items-center gap-2 shrink-0 cursor-pointer"
+            title="Authorized Leaders Portal"
+            aria-label="Manager Portal"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-white/40 hover:text-white hover:bg-white/10 shrink-0 cursor-pointer"
           >
-            <Lock className="w-4 h-4" /> Authorized Managers Sign In
+            <MoreHorizontal className="w-4 h-4" />
           </button>
         </section>
       </main>
@@ -914,13 +969,6 @@ export default function PublicSite({ publicData, onOpenAdmin, onRefreshPublic })
             </button>
           );
         })}
-        <button
-          onClick={onOpenAdmin}
-          className="flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-bold text-[#b8862d]"
-        >
-          <Lock className="w-4 h-4" />
-          <span>Managers</span>
-        </button>
       </nav>
     </div>
   );

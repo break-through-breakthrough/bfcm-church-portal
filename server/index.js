@@ -542,9 +542,14 @@ app.post('/api/branches', requireAuth, (req, res) => {
   const b = req.body || {};
   if (!b.branch_name?.trim()) return res.status(400).json({ error: 'Branch name is required' });
   const info = db.prepare(`
-    INSERT INTO branches (branch_name, location, pastor_in_charge, phone, service_times, is_headquarters, notes)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-  `).run(b.branch_name.trim(), b.location || '', b.pastor_in_charge || '', b.phone || '', b.service_times || 'Sundays 9:00 AM', b.is_headquarters ? 1 : 0, b.notes || '');
+    INSERT INTO branches (branch_name, location, pastor_in_charge, phone, service_times, is_headquarters, mpesa_phone, mpesa_till, mpesa_business_no, mpesa_account_no, notes)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    b.branch_name.trim(), b.location || '', b.pastor_in_charge || '', b.phone || '',
+    b.service_times || 'Sundays 9:00 AM', b.is_headquarters ? 1 : 0,
+    b.mpesa_phone || '', b.mpesa_till || '', b.mpesa_business_no || '', b.mpesa_account_no || '',
+    b.notes || ''
+  );
   logAudit(req.user, 'Added branch', b.branch_name);
   res.status(201).json(db.prepare('SELECT * FROM branches WHERE id = ?').get(Number(info.lastInsertRowid)));
 });
@@ -552,9 +557,14 @@ app.post('/api/branches', requireAuth, (req, res) => {
 app.put('/api/branches/:id', requireAuth, (req, res) => {
   const b = req.body || {};
   db.prepare(`
-    UPDATE branches SET branch_name=?, location=?, pastor_in_charge=?, phone=?, service_times=?, is_headquarters=?, notes=?
+    UPDATE branches SET branch_name=?, location=?, pastor_in_charge=?, phone=?, service_times=?, is_headquarters=?, mpesa_phone=?, mpesa_till=?, mpesa_business_no=?, mpesa_account_no=?, notes=?
     WHERE id = ?
-  `).run(b.branch_name, b.location || '', b.pastor_in_charge || '', b.phone || '', b.service_times || '', b.is_headquarters ? 1 : 0, b.notes || '', req.params.id);
+  `).run(
+    b.branch_name, b.location || '', b.pastor_in_charge || '', b.phone || '',
+    b.service_times || '', b.is_headquarters ? 1 : 0,
+    b.mpesa_phone || '', b.mpesa_till || '', b.mpesa_business_no || '', b.mpesa_account_no || '',
+    b.notes || '', req.params.id
+  );
   logAudit(req.user, 'Updated branch', b.branch_name);
   res.json(db.prepare('SELECT * FROM branches WHERE id = ?').get(req.params.id));
 });

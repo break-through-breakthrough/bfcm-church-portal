@@ -76,6 +76,10 @@ export function initDb() {
       phone TEXT DEFAULT '',
       service_times TEXT DEFAULT 'Sundays 9:00 AM',
       is_headquarters INTEGER DEFAULT 0,
+      mpesa_phone TEXT DEFAULT '',
+      mpesa_till TEXT DEFAULT '',
+      mpesa_business_no TEXT DEFAULT '',
+      mpesa_account_no TEXT DEFAULT '',
       notes TEXT DEFAULT '',
       created_at TEXT DEFAULT (datetime('now'))
     );
@@ -307,6 +311,10 @@ export function initDb() {
     );
   `);
 
+  ensureColumn('branches', 'mpesa_phone', "TEXT DEFAULT ''");
+  ensureColumn('branches', 'mpesa_till', "TEXT DEFAULT ''");
+  ensureColumn('branches', 'mpesa_business_no', "TEXT DEFAULT ''");
+  ensureColumn('branches', 'mpesa_account_no', "TEXT DEFAULT ''");
   ensureColumn('members', 'branch_name', "TEXT DEFAULT 'BFCM Headquarters Sanctuary'");
   ensureColumn('attendance_records', 'branch_name', "TEXT DEFAULT 'BFCM Headquarters Sanctuary'");
   ensureColumn('offerings', 'branch_name', "TEXT DEFAULT 'BFCM Headquarters Sanctuary'");
