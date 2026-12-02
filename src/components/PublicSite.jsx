@@ -18,6 +18,7 @@ export default function PublicSite({ publicData, onOpenAdmin, onRefreshPublic })
   const [paySuccess, setPaySuccess] = useState('');
   const [payError, setPayError] = useState('');
   const [stkBusy, setStkBusy] = useState(false);
+  const [copiedNum, setCopiedNum] = useState(false);
   const [payMode, setPayMode] = useState('pay'); // 'pay' | 'pledge'
   const [payForm, setPayForm] = useState({
     pledge_id: '',
@@ -356,11 +357,34 @@ export default function PublicSite({ publicData, onOpenAdmin, onRefreshPublic })
               </p>
             </div>
             {settings.paybillInfo && (
-              <div className="px-4 py-2.5 rounded-xl bg-[#e8f0ec] text-[#143d34] text-xs sm:text-sm font-semibold">
-                {settings.paybillInfo}
+              <div className="px-4 py-3 rounded-xl bg-[#e8f0ec] border border-[#143d34]/15 text-[#143d34] text-xs sm:text-sm font-semibold flex flex-wrap items-center gap-2.5">
+                <span>{settings.paybillInfo}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(settings.paybillInfo);
+                    setCopiedNum(true);
+                    setTimeout(() => setCopiedNum(false), 2000);
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-[#143d34] text-white text-[11px] font-bold cursor-pointer"
+                >
+                  {copiedNum ? 'Copied!' : 'Copy'}
+                </button>
               </div>
             )}
           </div>
+
+          {!mpesaConfigured && (
+            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs sm:text-sm space-y-1">
+              <div className="font-bold">How to Pay Using Your Phone (M-Pesa):</div>
+              <div>
+                1. Send your offering, tithe, or pledge via M-Pesa to: <strong>{settings.paybillInfo || settings.phone}</strong>.
+              </div>
+              <div>
+                2. Enter your details and the <strong>M-Pesa confirmation code</strong> below so church leaders can verify and record it immediately.
+              </div>
+            </div>
+          )}
 
           {/* Phone Login Lookup */}
           <form onSubmit={handlePhoneLookup} className="bg-[#faf8f4] p-4 rounded-2xl border border-[#ece6da] flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
@@ -499,18 +523,26 @@ export default function PublicSite({ publicData, onOpenAdmin, onRefreshPublic })
                 <option>Card</option>
                 <option>Cash (Submit Slip)</option>
               </select>
-              <input placeholder="M-Pesa / Transaction Code (if paid manually)" value={payForm.reference_no} onChange={(e) => setPayForm({ ...payForm, reference_no: e.target.value })} className="px-3.5 py-2.5 rounded-xl border border-[#dcd4c6] bg-[#faf8f4] text-sm" />
+              <input
+                required={!mpesaConfigured}
+                placeholder="M-Pesa Confirmation Code (e.g. SL94ABC123) *"
+                value={payForm.reference_no}
+                onChange={(e) => setPayForm({ ...payForm, reference_no: e.target.value })}
+                className="px-3.5 py-2.5 rounded-xl border border-[#dcd4c6] bg-[#faf8f4] text-sm"
+              />
               <div className="sm:col-span-2 lg:col-span-3 flex flex-wrap gap-2.5 pt-1">
-                <button
-                  type="button"
-                  disabled={stkBusy}
-                  onClick={triggerMpesaStk}
-                  className="flex-1 min-w-[200px] py-2.5 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-bold text-sm cursor-pointer"
-                >
-                  {stkBusy ? 'Waiting for M-Pesa PIN...' : (mpesaConfigured ? 'Pay Instantly via M-Pesa STK Push' : 'Send M-Pesa STK Prompt')}
-                </button>
+                {mpesaConfigured && (
+                  <button
+                    type="button"
+                    disabled={stkBusy}
+                    onClick={triggerMpesaStk}
+                    className="flex-1 min-w-[200px] py-2.5 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-bold text-sm cursor-pointer"
+                  >
+                    {stkBusy ? 'Waiting for M-Pesa PIN...' : 'Pay Instantly via M-Pesa STK Push'}
+                  </button>
+                )}
                 <button type="submit" className="flex-1 min-w-[200px] py-2.5 px-5 rounded-xl bg-[#c9973b] hover:bg-[#b8862d] text-[#143d34] font-bold text-sm cursor-pointer">
-                  Submit Manual Code to Leaders
+                  Submit M-Pesa Payment to Church Leaders
                 </button>
               </div>
             </form>

@@ -152,8 +152,8 @@ export default function SettingsView({ currentUser, onSaved }) {
             <input value={form.email || ''} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-[#dcd4c6] bg-[#faf8f4] text-sm" />
           </label>
           <label className="text-xs font-semibold space-y-1 sm:col-span-2">
-            <span>Mobile Giving / Paybill Info (Shown on Phone Pledge Portal)</span>
-            <input value={form.paybillInfo || ''} onChange={(e) => setForm({ ...form, paybillInfo: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-[#dcd4c6] bg-[#faf8f4] text-sm" />
+            <span>M-Pesa Phone Number / Pochi / Paybill Info (Shown on Phone Pledge Portal)</span>
+            <input placeholder="e.g. M-Pesa Send Money: 0712 345 678 (BFCM Treasurer)" value={form.paybillInfo || ''} onChange={(e) => setForm({ ...form, paybillInfo: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-[#dcd4c6] bg-[#faf8f4] text-sm" />
           </label>
           <label className="text-xs font-semibold space-y-1 sm:col-span-2">
             <span>Church Location / Address</span>
