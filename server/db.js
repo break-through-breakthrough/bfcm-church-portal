@@ -333,6 +333,10 @@ function seedInitialData() {
       email: 'info@bfcmministries.org',
       currency: 'KES',
       paybillInfo: 'M-Pesa Paybill: 247247 • Account: BFCM PLEDGE / TITHE',
+      mpesaPhoneNumber: '',
+      mpesaTillNumber: '',
+      mpesaBusinessNumber: '',
+      mpesaAccountNumber: 'BFCM',
       yearlyTheme: '2026: Year of Covenant Grace & Expansion',
       adminPin: '1234',
       mpesaEnv: 'sandbox',
@@ -368,6 +372,10 @@ function seedInitialData() {
     ensureKey.run('mpesaShortcode', '');
     ensureKey.run('mpesaPasskey', '');
     ensureKey.run('mpesaCallbackUrl', '');
+    ensureKey.run('mpesaPhoneNumber', '');
+    ensureKey.run('mpesaTillNumber', '');
+    ensureKey.run('mpesaBusinessNumber', '');
+    ensureKey.run('mpesaAccountNumber', 'BFCM');
     ensureKey.run('demoCleared', '0');
   }
 

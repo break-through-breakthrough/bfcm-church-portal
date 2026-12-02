@@ -151,9 +151,25 @@ export default function SettingsView({ currentUser, onSaved }) {
             <span>Church Email</span>
             <input value={form.email || ''} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-[#dcd4c6] bg-[#faf8f4] text-sm" />
           </label>
+          <label className="text-xs font-semibold space-y-1">
+            <span>M-Pesa Phone Number (Send Money / Pochi)</span>
+            <input placeholder="e.g. 0712 345 678 (Name)" value={form.mpesaPhoneNumber || ''} onChange={(e) => setForm({ ...form, mpesaPhoneNumber: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-[#dcd4c6] bg-[#faf8f4] text-sm" />
+          </label>
+          <label className="text-xs font-semibold space-y-1">
+            <span>M-Pesa Till Number (Buy Goods)</span>
+            <input placeholder="e.g. 543210" value={form.mpesaTillNumber || ''} onChange={(e) => setForm({ ...form, mpesaTillNumber: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-[#dcd4c6] bg-[#faf8f4] text-sm" />
+          </label>
+          <label className="text-xs font-semibold space-y-1">
+            <span>M-Pesa Business Number (Paybill)</span>
+            <input placeholder="e.g. 247247" value={form.mpesaBusinessNumber || ''} onChange={(e) => setForm({ ...form, mpesaBusinessNumber: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-[#dcd4c6] bg-[#faf8f4] text-sm" />
+          </label>
+          <label className="text-xs font-semibold space-y-1">
+            <span>Paybill Account Name / Number</span>
+            <input placeholder="e.g. BFCM / PLEDGE" value={form.mpesaAccountNumber || ''} onChange={(e) => setForm({ ...form, mpesaAccountNumber: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-[#dcd4c6] bg-[#faf8f4] text-sm" />
+          </label>
           <label className="text-xs font-semibold space-y-1 sm:col-span-2">
-            <span>M-Pesa Phone Number / Pochi / Paybill Info (Shown on Phone Pledge Portal)</span>
-            <input placeholder="e.g. M-Pesa Send Money: 0712 345 678 (BFCM Treasurer)" value={form.paybillInfo || ''} onChange={(e) => setForm({ ...form, paybillInfo: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-[#dcd4c6] bg-[#faf8f4] text-sm" />
+            <span>Extra Giving Instructions (Optional)</span>
+            <input placeholder="e.g. Include your name or branch in the message" value={form.paybillInfo || ''} onChange={(e) => setForm({ ...form, paybillInfo: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-[#dcd4c6] bg-[#faf8f4] text-sm" />
           </label>
           <label className="text-xs font-semibold space-y-1 sm:col-span-2">
             <span>Church Location / Address</span>

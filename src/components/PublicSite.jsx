@@ -18,7 +18,7 @@ export default function PublicSite({ publicData, onOpenAdmin, onRefreshPublic })
   const [paySuccess, setPaySuccess] = useState('');
   const [payError, setPayError] = useState('');
   const [stkBusy, setStkBusy] = useState(false);
-  const [copiedNum, setCopiedNum] = useState(false);
+  const [copiedKey, setCopiedKey] = useState('');
   const [payMode, setPayMode] = useState('pay'); // 'pay' | 'pledge'
   const [payForm, setPayForm] = useState({
     pledge_id: '',
@@ -28,7 +28,7 @@ export default function PublicSite({ publicData, onOpenAdmin, onRefreshPublic })
     purpose: 'Pledge Payment',
     project_id: '',
     amount: '',
-    payment_method: 'M-Pesa / Mobile Money',
+    payment_method: 'M-Pesa Phone Number (Send Money)',
     reference_no: '',
     notes: '',
   });
@@ -346,30 +346,86 @@ export default function PublicSite({ publicData, onOpenAdmin, onRefreshPublic })
 
         {/* Phone Pledge & Payment Portal (Participant Side) */}
         <section id="sec-pledge" className="scroll-mt-20 bg-white rounded-3xl p-5 sm:p-8 border-2 border-[#143d34]/20 shadow-sm space-y-6">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#f0ebe0] pb-4">
+          <div className="border-b border-[#f0ebe0] pb-4 space-y-4">
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#c9973b] mb-1">
                 <Smartphone className="w-4 h-4" /> Participant Phone Giving &amp; Pledge Portal
               </div>
               <h3 className="text-xl sm:text-2xl font-bold">Pay Pledges &amp; Support the Church</h3>
               <p className="text-xs sm:text-sm text-[#4e5b57] mt-1">
-                Sign in with your phone number to check your pledge balance and send payments directly to church leadership.
+                Send your giving using any of our M-Pesa channels below, then submit your confirmation code or sign in with your phone number to pay a pledge.
               </p>
             </div>
+
+            {/* Separate M-Pesa Channels: Phone Number, Till, Business Number */}
+            <div className="grid gap-3 sm:grid-cols-3">
+              {settings.mpesaPhoneNumber && (
+                <div className="p-3.5 rounded-2xl bg-[#e8f0ec] border border-[#143d34]/15 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#143d34]">M-Pesa Phone Number</div>
+                    <div className="text-sm font-bold text-[#1d2422] truncate">{settings.mpesaPhoneNumber}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(settings.mpesaPhoneNumber);
+                      setCopiedKey('phone');
+                      setTimeout(() => setCopiedKey(''), 2000);
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-[#143d34] text-white text-[11px] font-bold shrink-0 cursor-pointer"
+                  >
+                    {copiedKey === 'phone' ? 'Copied!' : 'Copy'}
+                  </button>
+                </div>
+              )}
+
+              {settings.mpesaTillNumber && (
+                <div className="p-3.5 rounded-2xl bg-[#e8f0ec] border border-[#143d34]/15 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#143d34]">M-Pesa Till Number</div>
+                    <div className="text-sm font-bold text-[#1d2422] truncate">{settings.mpesaTillNumber}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(settings.mpesaTillNumber);
+                      setCopiedKey('till');
+                      setTimeout(() => setCopiedKey(''), 2000);
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-[#143d34] text-white text-[11px] font-bold shrink-0 cursor-pointer"
+                  >
+                    {copiedKey === 'till' ? 'Copied!' : 'Copy'}
+                  </button>
+                </div>
+              )}
+
+              {settings.mpesaBusinessNumber && (
+                <div className="p-3.5 rounded-2xl bg-[#e8f0ec] border border-[#143d34]/15 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#143d34]">Business No. (Paybill)</div>
+                    <div className="text-sm font-bold text-[#1d2422] truncate">
+                      {settings.mpesaBusinessNumber}
+                      {settings.mpesaAccountNumber ? ` • Acc: ${settings.mpesaAccountNumber}` : ''}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(settings.mpesaBusinessNumber);
+                      setCopiedKey('biz');
+                      setTimeout(() => setCopiedKey(''), 2000);
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-[#143d34] text-white text-[11px] font-bold shrink-0 cursor-pointer"
+                  >
+                    {copiedKey === 'biz' ? 'Copied!' : 'Copy'}
+                  </button>
+                </div>
+              )}
+            </div>
+
             {settings.paybillInfo && (
-              <div className="px-4 py-3 rounded-xl bg-[#e8f0ec] border border-[#143d34]/15 text-[#143d34] text-xs sm:text-sm font-semibold flex flex-wrap items-center gap-2.5">
-                <span>{settings.paybillInfo}</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(settings.paybillInfo);
-                    setCopiedNum(true);
-                    setTimeout(() => setCopiedNum(false), 2000);
-                  }}
-                  className="px-2.5 py-1 rounded-lg bg-[#143d34] text-white text-[11px] font-bold cursor-pointer"
-                >
-                  {copiedNum ? 'Copied!' : 'Copy'}
-                </button>
+              <div className="px-3.5 py-2.5 rounded-xl bg-[#faf8f4] border border-[#ece6da] text-xs text-[#4e5b57] font-medium">
+                {settings.paybillInfo}
               </div>
             )}
           </div>
@@ -378,10 +434,10 @@ export default function PublicSite({ publicData, onOpenAdmin, onRefreshPublic })
             <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs sm:text-sm space-y-1">
               <div className="font-bold">How to Pay Using Your Phone (M-Pesa):</div>
               <div>
-                1. Send your offering, tithe, or pledge via M-Pesa to: <strong>{settings.paybillInfo || settings.phone}</strong>.
+                1. Send your offering, tithe, or pledge via M-Pesa using the Phone Number, Till, or Business Number above.
               </div>
               <div>
-                2. Enter your details and the <strong>M-Pesa confirmation code</strong> below so church leaders can verify and record it immediately.
+                2. Enter your details, choose which M-Pesa option you used, and paste the <strong>M-Pesa confirmation code</strong> below so church leaders can verify and record it immediately.
               </div>
             </div>
           )}
@@ -518,7 +574,9 @@ export default function PublicSite({ publicData, onOpenAdmin, onRefreshPublic })
               </select>
               <input required type="number" step="0.01" placeholder={`Amount (${currency}) *`} value={payForm.amount} onChange={(e) => setPayForm({ ...payForm, amount: e.target.value })} className="px-3.5 py-2.5 rounded-xl border border-[#dcd4c6] bg-[#faf8f4] text-sm" />
               <select value={payForm.payment_method} onChange={(e) => setPayForm({ ...payForm, payment_method: e.target.value })} className="px-3.5 py-2.5 rounded-xl border border-[#dcd4c6] bg-[#faf8f4] text-sm">
-                <option>M-Pesa / Mobile Money</option>
+                <option>M-Pesa Phone Number (Send Money)</option>
+                <option>M-Pesa Till (Buy Goods)</option>
+                <option>M-Pesa Business Number (Paybill)</option>
                 <option>Bank Transfer</option>
                 <option>Card</option>
                 <option>Cash (Submit Slip)</option>

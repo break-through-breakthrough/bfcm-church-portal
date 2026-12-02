@@ -452,7 +452,8 @@ app.put('/api/settings', requireAuth, (req, res) => {
   `);
   const allowed = [
     'churchName', 'tagline', 'pastorName', 'address', 'phone', 'email',
-    'currency', 'paybillInfo', 'yearlyTheme', 'serviceTimes', 'announcements', 'newPin',
+    'currency', 'paybillInfo', 'mpesaPhoneNumber', 'mpesaTillNumber', 'mpesaBusinessNumber', 'mpesaAccountNumber',
+    'yearlyTheme', 'serviceTimes', 'announcements', 'newPin',
     'mpesaEnv', 'mpesaConsumerKey', 'mpesaConsumerSecret', 'mpesaShortcode', 'mpesaPasskey', 'mpesaCallbackUrl',
   ];
   for (const key of allowed) {
